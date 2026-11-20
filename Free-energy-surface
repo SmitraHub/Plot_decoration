@@ -1,0 +1,45 @@
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.colors import LinearSegmentedColormap
+from scipy.ndimage import gaussian_filter
+from deeptime.util import energy2d
+
+# 1. Colormap matching the reference colorbar (0=cobalt blue -> cyan -> green -> yellow -> 9=red)
+ref_colors = [
+    "#2c4ca0",  # 0: deep cobalt blue
+    "#3b7bc4",  # 1: medium blue
+    "#5ec2e6",  # 2: sky cyan
+    "#5bb85d",  # 3-4: medium green
+    "#7ec845",  # 5: yellow-green
+    "#f4e637",  # 6: yellow
+    "#f59b25",  # 7: orange
+    "#ea4325",  # 8-9: bright red
+]
+fes_cmap = LinearSegmentedColormap.from_list("ref_fes", ref_colors, N=256)
+
+# 2. Compute Free Energy Surface
+fes = energy2d(x, y, bins=100, weights=weights, shift_energy=True)
+Z = np.where(np.isfinite(fes.energies), fes.energies, np.nan)
+
+# Light smoothing while keeping unsampled regions white (NaN)
+mask = np.isnan(Z)
+Z_filled = np.where(mask, np.nanmax(Z), Z)
+Z_smooth = gaussian_filter(Z_filled, sigma=1)
+Z_smooth[mask] = np.nan
+
+# 3. Plot FES
+fig, ax = plt.subplots(figsize=(1.2, 1.2))
+
+levels = np.linspace(0, 9, 19)  # 18 discrete color bands (0.5 per step)
+cf = ax.contourf(
+    fes.x_meshgrid,
+    fes.y_meshgrid,
+    Z_smooth,
+    levels=levels,
+    cmap=fes_cmap,
+    vmin=0,
+    vmax=9,
+)
+
+#cbar = plt.colorbar(cf, ax=ax, ticks=range(0, 10), fraction=0.046, pad=0.04)
+#cbar.outline.set_visible(False)
