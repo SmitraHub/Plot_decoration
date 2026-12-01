@@ -1,0 +1,7 @@
+cmd.bg_color("white")
+cmd.set("ray_opaque_background", 1)
+cmd.set("ray_shadows", 0)
+
+# Render high-resolution PNG (300 DPI equivalent at 1800x1800)
+cmd.ray(1800, 1800)
+cmd.png("apo_cluster0_pairs.png", dpi=300)
